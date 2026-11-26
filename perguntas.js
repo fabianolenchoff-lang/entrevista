@@ -52,8 +52,12 @@ const COMPETENCIAS = [
 
 // Perguntas abertas / situacionais (respostas para você ler)
 const ABERTAS = [
-  "Conte sobre uma situação em que você enfrentou um grande desafio no trabalho (ou nos estudos). O que aconteceu e o que você fez?",
-  "Descreva um conflito com um colega ou chefe. Como você lidou com ele e qual foi o resultado?",
-  "Imagine que você percebe um erro seu que ninguém notou e que pode prejudicar o resultado da equipe. O que você faria?",
-  "Onde você se imagina profissionalmente daqui a 3 anos e o que está fazendo para chegar lá?"
+  "Conte como foi a sua última venda importante. Como você conduziu o atendimento, do primeiro contato até o fechamento?",
+  "Descreva uma situação em que o cliente chegou irritado ou insatisfeito. O que você fez e qual foi o resultado?",
+  "Qual é a objeção mais difícil que você já ouviu de um cliente, como \"está caro\" ou \"vou pensar\"? Como você respondeu?",
+  "Conte uma venda que você perdeu. O que aconteceu e o que você aprendeu com ela?",
+  "Como você se organiza para bater uma meta mensal? O que faz quando percebe, no meio do mês, que está abaixo do esperado?",
+  "O cliente pede um desconto que você não pode dar, mas a venda parece garantida se você ceder. O que você faz?",
+  "Como você divide o atendimento e as comissões com os colegas? Já viveu uma situação de conflito por clientes ou metas?",
+  "O que mais te motiva em vender e o que mais te cansa nessa atividade?"
 ];
