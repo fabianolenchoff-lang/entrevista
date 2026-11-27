@@ -4,6 +4,9 @@
 const CONFIG = {
   titulo: "Entrevista de Perfil Profissional",
   empresa: "Fabiano Lenchoff",
+    corPrincipal: "#1f7a5a",
+  logo: "https://endereco-da-sua-imagem.png",
+  boasVindas: "Texto de abertura que você quiser mostrar ao candidato.",
   // Cole aqui a URL do Apps Script (veja o arquivo apps-script.gs). Se ficar vazio, o candidato não envia nada
   // e você pode usar o botão de download como alternativa.
   urlEnvio: "https://script.google.com/macros/s/AKfycbwMAWo0AoYB_2q2ie_ITR8_nOo5bNYHhkzryqpl76iTWxio9H1Z5iqwbAoNCIk1A5BfLw/exec",
