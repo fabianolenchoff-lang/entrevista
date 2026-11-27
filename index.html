@@ -8,7 +8,11 @@
   :root { --cor:#2b5fb4; --fundo:#f3f6fb; --txt:#1d2733; }
   * { box-sizing:border-box; }
   body { margin:0; font-family:system-ui,Arial,sans-serif; background:var(--fundo); color:var(--txt); }
-  .card { max-width:640px; margin:24px auto; background:#fff; padding:28px; border-radius:14px; box-shadow:0 2px 12px rgba(0,0,0,.08); }
+  .topo { background:var(--cor); color:#fff; padding:16px 20px; text-align:center; }
+  .topo img { max-height:56px; max-width:70%; display:block; margin:0 auto 6px; }
+  .topo b { font-size:1.05rem; }
+  .card { max-width:640px; margin:20px auto; background:#fff; padding:28px; border-radius:14px; box-shadow:0 2px 12px rgba(0,0,0,.08); }
+  @media (max-width:680px){ .card { margin:12px; padding:20px; } }
   h1 { font-size:1.4rem; margin-top:0; }
   .sub { color:#5b6b7c; font-size:.9rem; }
   .barra { height:8px; background:#e3e9f2; border-radius:8px; margin:16px 0 22px; overflow:hidden; }
@@ -18,49 +22,73 @@
   .op:hover { border-color:var(--cor); }
   .op.sel { border-color:var(--cor); background:#e8f0fd; }
   input, textarea { width:100%; padding:11px; border:2px solid #d5deea; border-radius:10px; font-size:1rem; font-family:inherit; margin:6px 0 14px; }
+  input[type=checkbox] { width:auto; }
   textarea { min-height:140px; resize:vertical; }
   .btn { background:var(--cor); color:#fff; border:0; padding:12px 22px; border-radius:10px; font-size:1rem; cursor:pointer; }
   .btn.sec { background:#e3e9f2; color:var(--txt); }
   .btn:disabled { opacity:.45; cursor:not-allowed; }
   .linha { display:flex; justify-content:space-between; gap:10px; margin-top:18px; }
   .aviso { background:#fff8e1; border-left:4px solid #f0b400; padding:10px 14px; font-size:.88rem; border-radius:6px; }
-  .oculto { display:none; }
   label.chk { display:flex; gap:10px; align-items:flex-start; margin:14px 0; font-size:.95rem; }
-  label.chk input { width:auto; margin-top:4px; }
+  label.chk input { margin-top:4px; }
+  .erro { color:#b3261e; font-size:.9rem; min-height:1.2em; }
 </style>
 </head>
 <body>
+<div class="topo" id="topo"></div>
 <div class="card" id="app"></div>
 
 <script src="perguntas.js"></script>
 <script>
+// ---------- Personalização opcional (vem do perguntas.js; se faltar, usa o padrão) ----------
+if (CONFIG.corPrincipal) document.documentElement.style.setProperty("--cor", CONFIG.corPrincipal);
+const MAX_MB = 4;
+function esc(s){ return String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
+document.title = CONFIG.titulo;
+document.getElementById("topo").innerHTML =
+  (CONFIG.logo ? `<img src="${esc(CONFIG.logo)}" alt="">` : "") + `<b>${esc(CONFIG.empresa)}</b>`;
+
 // ---------- Monta a lista de passos ----------
 const passos = [];
 COMPETENCIAS.forEach(c => c.itens.forEach(i => passos.push({tipo:"likert", comp:c.id, ...i})));
-// embaralha os itens de escala para não ficarem agrupados por tema
 for (let i = passos.length - 1; i > 0; i--) { const j = Math.floor(Math.random()*(i+1)); [passos[i], passos[j]] = [passos[j], passos[i]]; }
 ABERTAS.forEach((t, k) => passos.push({tipo:"aberta", t, k}));
+passos.push({tipo:"arquivo"});
 
-const dados = { nome:"", email:"", cargo:"", likert:{}, abertas:{} };
-let atual = -1; // -1 = boas-vindas
+const dados = { nome:"", email:"", whatsapp:"", cargo:"", likert:{}, abertas:{}, arquivo:null };
+let atual = -1;
 const app = document.getElementById("app");
 
+function mascaraTel(v) {
+  const d = v.replace(/\D/g, "").slice(0, 11);
+  if (d.length <= 2) return d;
+  if (d.length <= 6) return `(${d.slice(0,2)}) ${d.slice(2)}`;
+  if (d.length <= 10) return `(${d.slice(0,2)}) ${d.slice(2,6)}-${d.slice(6)}`;
+  return `(${d.slice(0,2)}) ${d.slice(2,7)}-${d.slice(7)}`;
+}
+
 function boasVindas() {
+  const texto = CONFIG.boasVindas ||
+    "Esta entrevista leva cerca de 15 a 20 minutos. Não há respostas certas ou erradas: responda com sinceridade, pensando em como você realmente age.";
   app.innerHTML = `
-    <h1>${CONFIG.titulo}</h1>
-    <p class="sub">${CONFIG.empresa}</p>
-    <p>Esta entrevista leva cerca de <b>10 a 15 minutos</b>. Não há respostas certas ou erradas: responda com sinceridade, pensando em como você realmente age.</p>
-    <div class="aviso"><b>Privacidade (LGPD):</b> seus dados e respostas serão usados apenas para este processo seletivo, ficarão acessíveis somente aos responsáveis pela seleção e não serão compartilhados com terceiros. Este questionário é um apoio à entrevista e não substitui a avaliação humana.</div>
-    <label class="chk"><input type="checkbox" id="ok"> Li e concordo com o uso das minhas respostas para esta finalidade.</label>
-    <input id="nome" placeholder="Nome completo">
-    <input id="email" type="email" placeholder="E-mail">
+    <h1>${esc(CONFIG.titulo)}</h1>
+    <p>${esc(texto)}</p>
+    <div class="aviso"><b>Privacidade (LGPD):</b> seus dados, respostas e currículo serão usados apenas para este processo seletivo, ficarão acessíveis somente aos responsáveis pela seleção e não serão compartilhados com terceiros. Este questionário é um apoio à entrevista e não substitui a avaliação humana.</div>
+    <label class="chk"><input type="checkbox" id="ok"> Li e concordo com o uso das minhas informações para esta finalidade.</label>
+    <input id="nome" placeholder="Nome completo" autocomplete="name">
+    <input id="email" type="email" placeholder="E-mail" autocomplete="email">
+    <input id="zap" type="tel" inputmode="numeric" placeholder="WhatsApp com DDD, ex.: (45) 99999-9999" autocomplete="tel">
     <input id="cargo" placeholder="Vaga a que está concorrendo">
     <div class="linha"><span></span><button class="btn" id="ini" disabled>Começar</button></div>`;
-  const chk = document.getElementById("ok"), n = document.getElementById("nome"), e = document.getElementById("email");
-  const valida = () => document.getElementById("ini").disabled = !(chk.checked && n.value.trim() && e.value.includes("@"));
-  [chk,n,e].forEach(x => x.addEventListener("input", valida));
+  const chk = document.getElementById("ok"), n = document.getElementById("nome"),
+        e = document.getElementById("email"), z = document.getElementById("zap");
+  const valida = () => document.getElementById("ini").disabled =
+    !(chk.checked && n.value.trim() && e.value.includes("@") && z.value.replace(/\D/g,"").length >= 10);
+  z.addEventListener("input", () => { z.value = mascaraTel(z.value); });
+  [chk,n,e,z].forEach(x => x.addEventListener("input", valida));
   document.getElementById("ini").onclick = () => {
-    dados.nome = n.value.trim(); dados.email = e.value.trim(); dados.cargo = document.getElementById("cargo").value.trim();
+    dados.nome = n.value.trim(); dados.email = e.value.trim(); dados.whatsapp = z.value.trim();
+    dados.cargo = document.getElementById("cargo").value.trim();
     atual = 0; mostra();
   };
 }
@@ -70,13 +98,17 @@ function mostra() {
   const pct = Math.round(atual / passos.length * 100);
   let corpo = "";
   if (p.tipo === "likert") {
-    corpo = `<div class="pergunta">${p.t}</div>` + CONFIG.escala.map((l,i) =>
-      `<button class="op ${dados.likert[atual]===i+1?'sel':''}" data-v="${i+1}">${l}</button>`).join("");
+    corpo = `<div class="pergunta">${esc(p.t)}</div>` + CONFIG.escala.map((l,i) =>
+      `<button class="op ${dados.likert[atual]===i+1?'sel':''}" data-v="${i+1}">${esc(l)}</button>`).join("");
+  } else if (p.tipo === "aberta") {
+    corpo = `<div class="pergunta">${esc(p.t)}</div><textarea id="txt" placeholder="Escreva sua resposta aqui...">${esc(dados.abertas[p.k]||"")}</textarea>`;
   } else {
-    corpo = `<div class="pergunta">${p.t}</div><textarea id="txt" placeholder="Escreva sua resposta aqui...">${dados.abertas[p.k]||""}</textarea>`;
+    corpo = `<div class="pergunta">Se quiser, anexe o seu currículo (PDF, DOC ou DOCX, até ${MAX_MB} MB). Este passo é opcional.</div>
+      <input type="file" id="arq" accept=".pdf,.doc,.docx">
+      <div class="erro" id="msgArq">${dados.arquivo ? "Arquivo selecionado: " + esc(dados.arquivo.name) : ""}</div>`;
   }
   const ultimo = atual === passos.length - 1;
-  app.innerHTML = `<div class="sub">Pergunta ${atual+1} de ${passos.length}</div>
+  app.innerHTML = `<div class="sub">Etapa ${atual+1} de ${passos.length}</div>
     <div class="barra"><div style="width:${pct}%"></div></div>${corpo}
     <div class="linha"><button class="btn sec" id="volta" ${atual===0?'disabled':''}>Voltar</button>
     <button class="btn" id="prox">${ultimo?'Enviar':'Próxima'}</button></div>`;
@@ -87,6 +119,16 @@ function mostra() {
       dados.likert[atual] = +b.dataset.v;
       document.querySelectorAll(".op").forEach(x => x.classList.remove("sel")); b.classList.add("sel"); prox.disabled = false;
     });
+  }
+  if (p.tipo === "arquivo") {
+    document.getElementById("arq").onchange = ev => {
+      const f = ev.target.files[0], msg = document.getElementById("msgArq");
+      if (!f) { dados.arquivo = null; msg.textContent = ""; return; }
+      const okExt = /\.(pdf|doc|docx)$/i.test(f.name);
+      if (!okExt) { dados.arquivo = null; msg.textContent = "Formato não aceito. Use PDF, DOC ou DOCX."; ev.target.value = ""; return; }
+      if (f.size > MAX_MB * 1024 * 1024) { dados.arquivo = null; msg.textContent = `Arquivo maior que ${MAX_MB} MB. Envie uma versão menor.`; ev.target.value = ""; return; }
+      dados.arquivo = f; msg.style.color = "#1d2733"; msg.textContent = "Arquivo selecionado: " + f.name;
+    };
   }
   document.getElementById("volta").onclick = () => { salvaAberta(); atual--; mostra(); };
   document.getElementById("prox").onclick = () => { salvaAberta(); if (ultimo) finaliza(); else { atual++; mostra(); } };
@@ -102,19 +144,33 @@ function calcula() {
   return r;
 }
 
+function lerArquivo(f) {
+  return new Promise((ok, falha) => {
+    const r = new FileReader();
+    r.onload = () => ok({ nome:f.name, tipo:f.type || "application/octet-stream", base64:String(r.result).split(",")[1] });
+    r.onerror = () => falha(r.error);
+    r.readAsDataURL(f);
+  });
+}
+
 async function finaliza() {
-  const pacote = { data:new Date().toLocaleString("pt-BR"), nome:dados.nome, email:dados.email, cargo:dados.cargo,
-    pontuacao:calcula(), abertas:ABERTAS.map((q,k)=>({pergunta:q, resposta:dados.abertas[k]||""})) };
+  app.innerHTML = `<h1>Enviando...</h1><p>Aguarde, não feche esta página.</p>`;
+  const pacote = { data:new Date().toLocaleString("pt-BR"), nome:dados.nome, email:dados.email,
+    whatsapp:dados.whatsapp, cargo:dados.cargo, pontuacao:calcula(),
+    abertas:ABERTAS.map((q,k)=>({pergunta:q, resposta:dados.abertas[k]||""})), curriculo:null };
+  try { if (dados.arquivo) pacote.curriculo = await lerArquivo(dados.arquivo); } catch(e) {}
   let enviado = false;
   if (CONFIG.urlEnvio) {
     try { await fetch(CONFIG.urlEnvio, {method:"POST", mode:"no-cors", headers:{"Content-Type":"text/plain"}, body:JSON.stringify(pacote)}); enviado = true; } catch(e) {}
   }
-  app.innerHTML = `<h1>Obrigado, ${dados.nome.split(" ")[0]}!</h1>
+  const primeiro = esc(dados.nome.split(" ")[0]);
+  app.innerHTML = `<h1>Obrigado, ${primeiro}!</h1>
     <p>${enviado ? "Suas respostas foram enviadas com sucesso. Entraremos em contato." : "Não foi possível enviar automaticamente. Por favor, baixe o arquivo abaixo e envie para o responsável pela seleção."}</p>
     ${enviado ? "" : '<button class="btn" id="dl">Baixar minhas respostas</button>'}`;
   if (!enviado) document.getElementById("dl").onclick = () => {
+    const copia = {...pacote}; if (copia.curriculo) copia.curriculo = {nome:copia.curriculo.nome};
     const a = document.createElement("a");
-    a.href = URL.createObjectURL(new Blob([JSON.stringify(pacote,null,2)], {type:"application/json"}));
+    a.href = URL.createObjectURL(new Blob([JSON.stringify(copia,null,2)], {type:"application/json"}));
     a.download = "respostas_" + dados.nome.replace(/\s+/g,"_") + ".json"; a.click();
   };
 }
